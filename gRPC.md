@@ -22,3 +22,21 @@ make -j
 
 # 2022 - 06/10
 
+Step1: Cherry pick Vsock patch: https://android-review.googlesource.com/c/platform/external/grpc-grpc/+/1205919
+
+Step2: Local debugging and verification
+````
+Run greeter_server on Qemu ubuntu guest
+
+./greeter_server
+Server listening on vsock:-1:1024
+````
+````
+Run greeter_client on ubuntu host
+
+./greeter_client 
+Greet vsock:3:1024
+Greeter received: Hello world
+
+````
+Step3: Submit: https://github.com/grpc/grpc/commit/9dff17f15c77efac704814f0f059c0bf61dd2010
