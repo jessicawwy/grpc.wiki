@@ -1,4 +1,5 @@
 # 2022 - 06/09
+**Build grpc helloworld cpp example**
 
 Step1: Forked from grpc/grpc
 
@@ -21,6 +22,7 @@ make -j
 ````
 
 # 2022 - 06/10
+**Build grpc helloworld cpp example with vsock as transport**
 
 Step1: Cherry pick Vsock patch: https://android-review.googlesource.com/c/platform/external/grpc-grpc/+/1205919
 
@@ -40,3 +42,36 @@ Greeter received: Hello world
 
 ````
 Step3: Submit: https://github.com/grpc/grpc/commit/9dff17f15c77efac704814f0f059c0bf61dd2010
+
+
+# 2022 - 06/12
+**Run AGL demo image using host qemu**
+
+Step1: Download AGL demo image pre-built images:
+* [Image-qemuarm64.bin](https://download.automotivelinux.org/AGL/release/marlin/latest/qemuarm64/deploy/images/qemuarm64/Image-qemuarm64.bin)
+* [agl-demo-platform-crosssdk-qemuarm64.ext4.xz](https://download.automotivelinux.org/AGL/release/marlin/latest/qemuarm64/deploy/images/qemuarm64/agl-demo-platform-crosssdk-qemuarm64.ext4.xz)
+
+
+Step2: Launch AGL via the following command:
+````
+qemu-system-aarch64 -cpu cortex-a57 \
+     -machine type=virt,virtualization=on,gic-version=3 \
+     -serial mon:stdio \
+     -netdev user,id=unet,hostfwd=tcp::2222-:22 \
+     -device virtio-net-device,netdev=unet,id=virt-net \
+     -drive id=disk0,file=agl-demo-platform-crosssdk-qemuarm64.ext4,if=none,format=raw \
+     -device virtio-blk-device,drive=disk0 \
+     -soundhw hda \
+     -device qemu-xhci \
+     -device usb-tablet \
+     -device usb-kbd \
+     -object rng-random,filename=/dev/urandom,id=rng0 \
+     -device virtio-rng-pci,rng=rng0 \
+     -device virtio-serial-device \
+     -chardev null,id=virtcon \
+     -device virtconsole,chardev=virtcon \
+     -m 4096 \
+     -kernel Image-qemuarm64.bin \
+     -append "console=ttyAMA0 root=/dev/vda" \
+     -smp 4
+````
