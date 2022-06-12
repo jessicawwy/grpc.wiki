@@ -105,3 +105,24 @@ qemu-system-aarch64 -cpu cortex-a57 \
      -append "console=ttyAMA0 root=/dev/vda" \
      -smp 4
 ````
+
+**SSH and SCP**
+
+1.Set up port forwarding, 2222 is our setting
+``
+     -netdev user,id=unet,hostfwd=tcp::2222-:22 \
+``
+
+2.Connect via ssh
+````
+ssh root@localhost -p 2222 'uptime; ls; echo Test;'
+15:16:32 up 8 min,  1 user,  load average: 0.09, 0.34, 0.27
+app-data
+Test
+
+````
+3.To copy a file from host to guest
+
+``
+scp -P 2222 /path/to/file root@localhost:/path/to/destination
+``
