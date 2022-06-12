@@ -76,3 +76,32 @@ qemu-system-aarch64 -cpu cortex-a57 \
      -append "console=ttyAMA0 root=/dev/vda" \
      -smp 4
 ````
+Refer to https://lore.kernel.org/qemu-devel/87d019tb0u.fsf@linaro.org/T/
+
+Step3: Build AGL image from source code
+* Download source code, refer to http://old-docs.automotivelinux.org/docs/en/guppy/getting_started/reference/getting-started/image-workflow-download-sw.html
+* Fix "‘SIOCGSTAMP’ undeclared here" build error, refer to https://patchwork.kernel.org/project/qemu-devel/patch/20190617114005.24603-1-berrange@redhat.com/#22706395
+
+Step4: You can find agl-demo-platform-qemuarm64.ext4 and Image-qemuarm64.bin under /build/tmp/deploy/images/qemuarm64, launch via the following command:
+````
+qemu-system-aarch64 -cpu cortex-a57 \
+     -machine type=virt,virtualization=on,gic-version=3 \
+     -serial mon:stdio \
+     -netdev user,id=unet,hostfwd=tcp::2222-:22 \
+     -device virtio-net-device,netdev=unet,id=virt-net \
+     -drive id=disk0,file=agl-demo-platform-qemuarm64.ext4,if=none,format=raw \
+     -device virtio-blk-device,drive=disk0 \
+     -soundhw hda \
+     -device qemu-xhci \
+     -device usb-tablet \
+     -device usb-kbd \
+     -object rng-random,filename=/dev/urandom,id=rng0 \
+     -device virtio-rng-pci,rng=rng0 \
+     -device virtio-serial-device \
+     -chardev null,id=virtcon \
+     -device virtconsole,chardev=virtcon \
+     -m 4096 \
+     -kernel Image-qemuarm64.bin \
+     -append "console=ttyAMA0 root=/dev/vda" \
+     -smp 4
+````
