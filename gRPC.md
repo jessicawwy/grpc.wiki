@@ -45,7 +45,7 @@ Step3: Submit: https://github.com/grpc/grpc/commit/9dff17f15c77efac704814f0f059c
 
 
 
-# 2022 - 06/12
+# 2022 - 06/12 (deprecated)
 **Run AGL demo image using host qemu**
 
 Step1: Download AGL demo image pre-built images:
@@ -126,3 +126,5 @@ Test
 ``
 scp -P 2222 /path/to/file root@localhost:/path/to/destination
 ``
+
+# 2022 - 06/13
