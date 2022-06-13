@@ -45,7 +45,7 @@ Step3: Submit: https://github.com/grpc/grpc/commit/9dff17f15c77efac704814f0f059c
 
 
 
-# 2022 - 06/12 (deprecated)
+# 2022 - 06/12
 **Run AGL demo image using host qemu**
 
 Step1: Download AGL demo image pre-built images:
@@ -78,11 +78,11 @@ qemu-system-aarch64 -cpu cortex-a57 \
 ````
 Refer to https://lore.kernel.org/qemu-devel/87d019tb0u.fsf@linaro.org/T/
 
-Step3: Build AGL image from source code
+(**Deprecated**)Step3: Build AGL image from source code
 * Download source code, refer to http://old-docs.automotivelinux.org/docs/en/guppy/getting_started/reference/getting-started/image-workflow-download-sw.html
 * Fix "‘SIOCGSTAMP’ undeclared here" build error, refer to https://patchwork.kernel.org/project/qemu-devel/patch/20190617114005.24603-1-berrange@redhat.com/#22706395
 
-Step4: You can find agl-demo-platform-qemuarm64.ext4 and Image-qemuarm64.bin under /build/tmp/deploy/images/qemuarm64, launch via the following command:
+(**Deprecated**)Step4: You can find agl-demo-platform-qemuarm64.ext4 and Image-qemuarm64.bin under /build/tmp/deploy/images/qemuarm64, launch via the following command:
 ````
 qemu-system-aarch64 -cpu cortex-a57 \
      -machine type=virt,virtualization=on,gic-version=3 \
@@ -128,3 +128,17 @@ scp -P 2222 /path/to/file root@localhost:/path/to/destination
 ``
 
 # 2022 - 06/13
+**Build AGL demo image for virtio "platform"**
+
+Step1: Download source code, refer to https://docs.automotivelinux.org/en/master/#0_Getting_Started/2_Building_AGL_Image/5_4_Virtio/
+````
+repo init -b marlin -u https://gerrit.automotivelinux.org/gerrit/AGL/AGL-repo
+repo sync
+````
+
+
+Step2: Build commands
+````
+source meta-agl/scripts/aglsetup.sh -m virtio-aarch64 -b build-virtio-aarch64 agl-demo
+bitbake agl-demo-platform
+````
