@@ -150,3 +150,45 @@ bitbake agl-demo-platform
 > Fix them by changing SRC_URI to:
 > * SRC_URI = "git://github.com/PipeWire/pipewire.git;branch=master;protocol=https"
 > * SRC_URI = "git://github.com/PipeWire/wireplumber.git;branch=master;protocol=https"
+
+
+Step3: Launch AGL via the following command:
+````
+qemu-system-aarch64 -cpu cortex-a57 \
+     -machine type=virt,virtualization=on,gic-version=3 \
+     -serial mon:stdio \
+     -netdev user,id=unet,hostfwd=tcp::${VMN}2222-:22,hostfwd=tcp::${VMN}2375-:2375 \
+     -device virtio-net-device,netdev=unet,id=virt-net \
+     -drive id=disk0,file=agl-demo-platform-virtio-aarch64.ext4,if=none,format=raw \
+     -device virtio-blk-device,drive=disk0 \
+     -soundhw hda \
+     -device qemu-xhci \
+     -device usb-tablet \
+     -device usb-kbd \
+     -object rng-random,filename=/dev/urandom,id=rng0 \
+     -device virtio-rng-pci,rng=rng0 \
+     -device virtio-serial-device \
+     -chardev null,id=virtcon \
+     -device virtconsole,chardev=virtcon \
+     -m 4096 \
+     -kernel Image-virtio-aarch64.bin \
+     -append "console=ttyAMA0 root=/dev/vda" \
+     -smp 4 \
+     -net nic,model=virtio -net tap,ifname=tap0,script=no,downscript=no
+````
+> You may meet the rom regions overlap issue, if you are using QEMU emulator version 2.11.1
+>
+> ````
+> rom: requested regions overlap (rom bootloader. free=0x00000000411e1a00, addr=0x0000000040000000)
+> qemu-system-aarch64: rom check and register reset failed
+> ````
+> 
+> Update Qemu to 4.1, you can build Qemu-system-aarch64 4.1 locally
+> 
+> ````
+> wget https://download.qemu.org/qemu-4.1.0.tar.xz 
+> tar xvJf qemu-4.1.0.tar.xz 
+> cd qemu-4.1.0
+> ./configure --target-list=aarch64-softmmu --audio-drv-list=alsa,pa
+> make
+> ````
