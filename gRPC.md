@@ -142,3 +142,11 @@ Step2: Build commands
 source meta-agl/scripts/aglsetup.sh -m virtio-aarch64 -b build-virtio-aarch64 agl-demo
 bitbake agl-demo-platform
 ````
+
+> Two fetch errors in my environment :
+> * pipewire
+> * wireplumber
+> 
+> Fix them by changing SRC_URI to:
+> * SRC_URI = "git://github.com/PipeWire/pipewire.git;branch=master;protocol=https"
+> * SRC_URI = "git://github.com/PipeWire/wireplumber.git;branch=master;protocol=https"
