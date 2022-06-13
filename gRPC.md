@@ -1,5 +1,4 @@
-# 2022 - 06/09
-**Build grpc helloworld cpp example**
+# 2022 - 06/09: Build grpc helloworld cpp example
 
 Step1: Forked from grpc/grpc
 
@@ -21,8 +20,7 @@ cmake -DCMAKE_PREFIX_PATH=$MY_INSTALL_DIR ../..
 make -j
 ````
 
-# 2022 - 06/10
-**Build grpc helloworld cpp example with vsock as transport**
+# 2022 - 06/10: Build grpc helloworld cpp example with vsock as transport
 
 Step1: Cherry pick Vsock patch: https://android-review.googlesource.com/c/platform/external/grpc-grpc/+/1205919
 
@@ -45,8 +43,7 @@ Step3: Submit: https://github.com/grpc/grpc/commit/9dff17f15c77efac704814f0f059c
 
 
 
-# 2022 - 06/12
-**Run AGL demo image using host qemu**
+# 2022 - 06/12: Run AGL pre-built demo image using qemu
 
 Step1: Download AGL demo image pre-built images:
 * [Image-qemuarm64.bin](https://download.automotivelinux.org/AGL/release/marlin/latest/qemuarm64/deploy/images/qemuarm64/Image-qemuarm64.bin)
@@ -127,8 +124,7 @@ Test
 scp -P 2222 /path/to/file root@localhost:/path/to/destination
 ``
 
-# 2022 - 06/13
-**Build AGL demo image for virtio "platform"**
+# 2022 - 06/13: Build AGL demo image for virtio "platform"
 
 Step1: Download source code, refer to https://docs.automotivelinux.org/en/master/#0_Getting_Started/2_Building_AGL_Image/5_4_Virtio/
 ````
