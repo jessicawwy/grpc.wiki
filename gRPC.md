@@ -1,4 +1,6 @@
-# 2022 - 06/09: Build grpc helloworld cpp example
+# 2022 - 06/09: grpc helloworld example
+
+**Build grpc core and helloworld cpp example under ubuntu 18.0.4**
 
 Step1: Forked from grpc/grpc
 
@@ -12,7 +14,7 @@ cmake -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=$MY_INSTAL
 make -j 
 sudo make install
 ````
-_Refer to https://grpc.io/docs/languages/cpp/quickstart/ for details_
+> Refer to https://grpc.io/docs/languages/cpp/quickstart/ for details
 
 Step4: Build helloworld command 
 ````
@@ -20,7 +22,9 @@ cmake -DCMAKE_PREFIX_PATH=$MY_INSTALL_DIR ../..
 make -j
 ````
 
-# 2022 - 06/10: Build grpc helloworld cpp example with vsock as transport
+# 2022 - 06/10: Run helloworld example between guest and host
+
+**Run helloworld server in qemu guest and helloworld client in ubuntu host, taking vsock as transport**
 
 Step1: Cherry pick Vsock patch: https://android-review.googlesource.com/c/platform/external/grpc-grpc/+/1205919
 
@@ -43,7 +47,9 @@ Step3: Submit: https://github.com/grpc/grpc/commit/9dff17f15c77efac704814f0f059c
 
 
 
-# 2022 - 06/12: Run AGL pre-built demo image using qemu
+# 2022 - 06/12: Run AGL pre-built demo image as qemu guest
+
+**Run AGL pre-built demo image using qemu, try to build AGL demo image from source code**
 
 Step1: Download AGL demo image pre-built images:
 * [Image-qemuarm64.bin](https://download.automotivelinux.org/AGL/release/marlin/latest/qemuarm64/deploy/images/qemuarm64/Image-qemuarm64.bin)
@@ -124,7 +130,12 @@ Test
 scp -P 2222 /path/to/file root@localhost:/path/to/destination
 ``
 
-# 2022 - 06/13: Build AGL demo image for virtio "platform"
+> Refer to https://fadeevab.com/how-to-setup-qemu-output-to-console-and-automate-using-shell-script/ for more tips.
+
+
+# 2022 - 06/13: Build AGL demo image
+
+**Build AGL demo image for virtio "platform" from latest source code**
 
 Step1: Download source code, refer to https://docs.automotivelinux.org/en/master/#0_Getting_Started/2_Building_AGL_Image/5_4_Virtio/
 ````
@@ -179,7 +190,7 @@ qemu-system-aarch64 -cpu cortex-a57 \
 > qemu-system-aarch64: rom check and register reset failed
 > ````
 > 
-> Update Qemu to 4.1, you can build Qemu-system-aarch64 4.1 locally
+> (**Deprecated**)Update Qemu to 4.1, you can build Qemu-system-aarch64 4.1 locally
 > 
 > ````
 > wget https://download.qemu.org/qemu-4.1.0.tar.xz 
@@ -188,3 +199,64 @@ qemu-system-aarch64 -cpu cortex-a57 \
 > ./configure --target-list=aarch64-softmmu --audio-drv-list=alsa,pa
 > make
 > ````
+
+
+
+# 2022 - 06/14: Enable vhost-vsock-device on AGL Image
+
+First, need to update Qemu to 7.0.0, to download and build QEMU 7.0.0:
+````
+wget https://download.qemu.org/qemu-7.0.0.tar.xz
+tar xvJf qemu-7.0.0.tar.xz
+cd qemu-7.0.0
+./configure --target-list=aarch64-softmmu
+make
+````
+> qemu-4.1.0 has issues to run vhost-vsock-device
+
+Second, using the following command to enable vhost-vsock on AGL guest
+````
+sudo ./qemu-system-aarch64 -cpu cortex-a57 \
+     -machine type=virt,virtualization=on,gic-version=3 \
+     -serial mon:stdio \
+     -netdev user,id=unet,hostfwd=tcp::${VMN}2222-:22,hostfwd=tcp::${VMN}2375-:2375 \
+     -device virtio-net-device,netdev=unet,id=virt-net \
+     -drive id=disk0,file=agl-demo-platform-virtio-aarch64.ext4,if=none,format=raw \
+     -device virtio-blk-device,drive=disk0 \
+     -device intel-hda -device hda-duplex \
+     -device qemu-xhci \
+     -device usb-tablet \
+     -device usb-kbd \
+     -object rng-random,filename=/dev/urandom,id=rng0 \
+     -device virtio-rng-pci,rng=rng0 \
+     -device virtio-serial-device \
+     -chardev null,id=virtcon \
+     -device virtconsole,chardev=virtcon \
+     -m 4096 \
+     -kernel Image-virtio-aarch64.bin \
+     -append "console=ttyAMA0 root=/dev/vda" \
+     -smp 4 \
+     -device vhost-vsock-device,id=vhost-vsock-device0,guest-cid=${VMN}
+````
+> On x86, we use the "-pci" flavour of the device with the default machine, like "vhost-vsock-pci".
+> But on aarch64, "vhost-vsock-device" is used which is for "type=virt" machines who use the so-called virtio-mmio method for virtio device.
+
+
+
+Demo
+````
+Run greeter_server on Qemu ubuntu guest
+
+root@virtio-aarch64:/# greeter_server 
+Server listening on vsock:-1:1024
+
+````
+
+````
+Run greeter_client on ubuntu host
+
+build_ubuntu$ ./greeter_client 
+Greet vsock:3:1024
+Greeter received: Hello world
+
+```` 
