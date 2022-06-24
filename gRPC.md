@@ -245,7 +245,7 @@ sudo ./qemu-system-aarch64 -cpu cortex-a57 \
 
 Demo
 ````
-Run greeter_server on Qemu ubuntu guest
+Run greeter_server on Qemu agl guest
 
 root@virtio-aarch64:/# greeter_server 
 Server listening on vsock:-1:1024
